@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Owen Remote (private)
 
-## Getting Started
+The phone website for Owen: talk to Owen on the laptop from an iPhone, from anywhere.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+iPhone (this site)  ⇄  Ably relay  ⇄  Owen on the laptop
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Live words:** the talk orb sends the mic straight to AssemblyAI with a short ticket from Owen, so the words show
+  while you talk and the AssemblyAI key stays on the laptop.
+- **Replies:** they come back as chat bubbles, and as Owen's voice when the speaker switch is on.
+- **Risky actions:** they show an amber card with Confirm / Cancel.
+- **Locked messages:** every message is locked with the pairing key from the QR code (AES-256-GCM), so neither Ably
+  nor Vercel can read them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Owen's side lives in `owen/remote/` of the owen-assistant repo (see its `docs/phone.md`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy (once)
 
-## Learn More
+1. vercel.com → **Add New → Project** → import **owen-remote**.
+2. Before deploying, open **Environment Variables** and add `ABLY_API_KEY` with the same Ably key that is in Owen's
+   `.env`.
+3. **Deploy.** Every push to `main` deploys again by itself.
 
-To learn more about Next.js, take a look at the following resources:
+## Pair the iPhone
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. In Owen's Control Center → **Phone**: tick "Let my phone talk to Owen", enter this site's address, press **Save**.
+2. Press **Pair my phone**, scan the QR code with the iPhone camera and open the link.
+3. In Safari: Share → **Add to Home Screen**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Develop
 
-## Deploy on Vercel
+```bash
+npm install
+npm run dev      # http://localhost:3000 (the mic needs https on a phone: test the mic on the deployed site)
+npm run build
+npx eslint .
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| File | What it does |
+|---|---|
+| `app/owen.tsx` | the screen (orb, chat, live words, Confirm card, typing, speaker switch) |
+| `app/api/token/route.ts` | the Ably ticket for the phone's own channel |
+| `lib/box.ts` | message locking (the same as Owen's `box.py`) |
+| `lib/link.ts` | the Ably connection |
+| `lib/hearing.ts` and `public/pcm-worklet.js` | mic → 16 kHz → AssemblyAI |
+| `lib/voice.ts` | plays Owen's voice in order |
+| `lib/pair.ts` | reads the pairing from the QR link |
