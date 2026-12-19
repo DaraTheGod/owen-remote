@@ -135,6 +135,11 @@ button {
   margin: auto 18px;
 }
 
+.center .hint {
+  margin: 0 0 8px;
+  max-width: 320px;
+}
+
 .bubble {
   max-width: 84%;
   padding: 10px 14px;

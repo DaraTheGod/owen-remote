@@ -310,6 +310,12 @@ export default function OwenApp() {
 }
 
 function Unpaired() {
+  // the QR link opened while this page was already open: only the part after "#" changed, so read it again
+  useEffect(() => {
+    const again = () => location.reload();
+    window.addEventListener("hashchange", again);
+    return () => window.removeEventListener("hashchange", again);
+  }, []);
   return (
     <main className="screen center">
       <div className="orb idle still" aria-hidden>
